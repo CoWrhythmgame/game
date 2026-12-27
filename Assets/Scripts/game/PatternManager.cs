@@ -36,14 +36,13 @@ public class PatternManager : MonoBehaviour
     {
         
         SetUp();
-
-
-        Invoke("StartSong", 1f);
+        if(!_isOnSetting) Invoke("StartSong", 1f);
     }
     private void OnEnable() // 이벤트 받는 부분
     {
         PauseManager.OnGamePaused += PauseMusic;
         PauseManager.OnGameResumed += ResumeMusic;
+        if(_isOnSetting) Invoke("StartSong", 1f);
     }
     private void OnDisable()
     {
@@ -53,6 +52,10 @@ public class PatternManager : MonoBehaviour
         _isLoaded = false;
         _audioSource.Stop();
         _audioSource.time = 0f;
+        for (int i = 0; i < 4; i++)
+        {
+            _noteQueue[i] = new Queue<Note>();
+        }
     }
     private void SetUp()
     {
@@ -61,13 +64,6 @@ public class PatternManager : MonoBehaviour
         _audioSource = GetComponent<AudioSource>();
         dataMaster = GameObject.FindGameObjectWithTag("DataMaster").GetComponent<DataMaster>();
         judgementManager = GameObject.FindGameObjectWithTag("JudgementManager");
-        _noteQueue = new Queue<Note>[4];
-
-
-        for (int i = 0; i < 4; i++)
-        {
-            _noteQueue[i] = new Queue<Note>();
-        }
         if (_isOnSetting)
         {
             _playOption = _optionMenuUI.GetCurrentPlayOption();
@@ -101,6 +97,13 @@ public class PatternManager : MonoBehaviour
     }
     private void StartSong()
     {
+        _noteQueue = new Queue<Note>[4];
+
+
+        for (int i = 0; i < 4; i++)
+        {
+            _noteQueue[i] = new Queue<Note>();
+        }
         _isLoaded = true;
         _startAudioTime = AudioSettings.dspTime;
         _startInputTime = InputState.currentTime;
@@ -232,11 +235,12 @@ public class PatternManager : MonoBehaviour
             }
         }
 
-        if (_isOnSetting)//설정 테스트용
+        if (_isOnSetting && _isLoaded)//설정 테스트용
         {
             Note note = _optionNote;
             if(currentTime >= note.time - _tripTime*note.bpm/_songBPM/Mathf.Clamp(_scrollSpeed, float.MinValue, 1f)/Mathf.Clamp(NotePosManager._bpmFactor, float.MinValue, 1f)+Mathf.Clamp(_noteoffset, float.MinValue, 0))
             {
+                Debug.Log($"[spawn] {_optionNote.time}");
                 Debug.Log($"[spawn] {currentTime}, {_tripTime*note.bpm/_songBPM/Mathf.Clamp(_scrollSpeed, float.MinValue, 1f)/Mathf.Clamp(NotePosManager._bpmFactor, float.MinValue, 1f)+Mathf.Clamp(_noteoffset, float.MinValue, 0)}");
                 notePoolManager.SpawnNote(note, _scrollSpeed, note.bpm/_songBPM);
                 _optionNote.time += 1d;

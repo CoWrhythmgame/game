@@ -48,11 +48,25 @@ public class JudgementManager : MonoBehaviour
     {
         // 4개의 레인 버퍼 초기화
         _laneBuffers = new Queue<NoteObject>[4];
+        Debug.Log("버퍼 초기화");
         for (int i = 0; i < 4; i++)
         {
             _laneBuffers[i] = new Queue<NoteObject>();
         }
         
+    }
+    public void ReleaseAll(){
+        for (int i = 0; i < 4; i++)
+        {
+            int count = _laneBuffers[i].Count;
+            for(int j = 0; j < count; j++)
+            {
+                Debug.Log("[release] released!");
+                NoteObject note = _laneBuffers[i].Dequeue();
+                note.OnRelease();
+            }
+            _laneBuffers[i] = new Queue<NoteObject>();
+        }
     }
 
     // 1. 노트 스포너가 노트를 생성할 때 버퍼에 등록합니다.
@@ -78,6 +92,7 @@ public class JudgementManager : MonoBehaviour
         // 오차 시간 계산
         double timeDiff = targetNote.GetTargetTime() - adjustedInputTime + _startInputTime+_noteOffset;
 
+        Debug.Log($"target:{targetNote.GetTargetTime()}, inputTime: {adjustedInputTime}, starttime:{_startInputTime}, offset:{_noteOffset}");
         Debug.Log("time: " + (-(inputTime-_noteOffset)+_startInputTime)+" target: " + targetNote.GetTargetTime());
         Debug.Log("timeDiff: " + timeDiff);
         
