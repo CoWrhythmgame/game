@@ -229,7 +229,9 @@ public class OptionMenuUI : MonoBehaviour
         IsOptionOpen = false;
 
         if (optionPanel != null){
+
             optionPanel.SetActive(false);
+            optionLane.GetComponentInChildren<JudgementManager>().ReleaseAll();
             optionLane.SetActive(false);
         }
 

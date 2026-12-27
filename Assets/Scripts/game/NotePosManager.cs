@@ -34,7 +34,7 @@ public class NotePosManager : MonoBehaviour
                 if (noteObject.GetIsLong() && noteObject.GetIsHolding())
                 {
                     
-                    _activeNoteList[i].localScale = new Vector3(1, Mathf.Clamp((float)(noteObject.GetReleaseTime() - currentTime) * noteObject.GetNoteSpeed() * 36 / _traveldistance*_bpmFactor, 0, float.MaxValue), 1);
+                    _activeNoteList[i].localScale = new Vector3(1, Mathf.Clamp((float)(noteObject.GetReleaseTime() - currentTime) * noteObject.GetNoteSpeed() * 34 / _traveldistance*_bpmFactor, 0, float.MaxValue), 1);
                 }
                 else
                 {
